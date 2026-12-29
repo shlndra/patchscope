@@ -380,7 +380,12 @@ export function PatchscopeWorkbench() {
             { label: "files", value: repoMeta ? `${repoMeta.filesScanned}/${repoMeta.totalFilesInTree}` : "—", cls: "text-[#171717]" },
             { label: "duration", value: report ? `${Math.round(report.durationMs)}ms` : "—", cls: "text-[#1e3a5f]" },
           ].map((k) => (
-            <div key={k.label} className="bg-white px-3 py-2.5 sm:px-3.5">
+            <div
+              key={k.label}
+              className={`bg-white px-3 py-2.5 sm:px-3.5 ${
+                k.label === "duration" ? "col-span-2 lg:col-span-1" : ""
+              }`}
+            >
               <div className="font-mono text-[10px] uppercase tracking-[0.05em] text-[#78776f]">
                 {k.label}
               </div>
