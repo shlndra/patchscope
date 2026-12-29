@@ -34,7 +34,7 @@ export function DiffViewer({ diff, fileName }: DiffViewerProps) {
 
   return (
     <div className="border border-[#e2e0da] bg-[#fdfcfb]">
-      <div className="flex items-center justify-between border-b border-[#e2e0da] bg-[#f3f2ee] px-3 py-1.5 font-mono text-[10.5px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2e0da] bg-[#f3f2ee] px-3 py-1.5 font-mono text-[10.5px]">
         <span className="text-[#52524e]">unified diff</span>
         <div className="flex items-center gap-2">
           <button

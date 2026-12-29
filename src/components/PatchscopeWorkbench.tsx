@@ -50,6 +50,7 @@ export function PatchscopeWorkbench() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
+  const inspectorRef = useRef<HTMLElement | null>(null);
 
   const copyText = async (key: string, text: string) => {
     try {
@@ -191,18 +192,18 @@ export function PatchscopeWorkbench() {
     <div className="min-h-screen flex flex-col bg-[#f9f8f6] text-[#171717]">
       {/* Minimal engineering header */}
       <header className="border-b border-[#e2e0da] bg-white">
-        <div className="mx-auto flex max-w-[1260px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+        <div className="mx-auto flex max-w-[1260px] flex-wrap items-center justify-between gap-2.5 px-3.5 py-3 sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
             <h1 className="font-mono text-[14.5px] font-semibold tracking-tight text-[#171717]">
               <span className="font-normal text-[#78776f]">shlndra/</span>patchscope
             </h1>
-            <span className="font-mono text-[11px] text-[#78776f]">
+            <span className="font-mono text-[10.5px] sm:text-[11px] text-[#78776f]">
               GitHub bug-finding &amp; patch-proposal agent · AST + cross-file + SARIF 2.1.0
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-            <div className="flex border border-[#d8d5ce]">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px]">
+            <div className="flex flex-wrap border border-[#d8d5ce]">
               {PRESET_REPOS.map((p) => (
                 <button
                   key={p.label}
@@ -212,7 +213,7 @@ export function PatchscopeWorkbench() {
                     setRepoInput(p.value);
                     void runAudit(p.value);
                   }}
-                  className={`px-2.5 py-1 transition disabled:opacity-45 ${
+                  className={`px-2.5 py-1.5 sm:py-1 transition disabled:opacity-45 ${
                     repoInput === p.value
                       ? "bg-[#171717] text-white"
                       : "text-[#52524e] hover:bg-[#f3f2ee] hover:text-[#171717]"
@@ -234,8 +235,8 @@ export function PatchscopeWorkbench() {
         </div>
 
         {/* Underline navigation */}
-        <div className="mx-auto flex max-w-[1260px] flex-wrap items-center justify-between gap-3 border-t border-[#efede8] px-4 sm:px-6">
-          <nav className="flex gap-5" aria-label="Workspace sections">
+        <div className="mx-auto flex max-w-[1260px] flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[#efede8] px-3.5 sm:px-6">
+          <nav className="flex max-w-full gap-4 overflow-x-auto whitespace-nowrap sm:gap-5" aria-label="Workspace sections">
             {[
               { id: "findings" as const, label: `Findings (${allFindings.length})` },
               { id: "trace" as const, label: `Agent Trace (${trace.length})` },
@@ -259,7 +260,7 @@ export function PatchscopeWorkbench() {
             })}
           </nav>
 
-          <div className="py-2 font-mono text-[11px] text-[#52524e] tabular-nums">
+          <div className="py-1.5 sm:py-2 font-mono text-[10.5px] sm:text-[11px] leading-relaxed text-[#52524e] tabular-nums">
             {running
               ? `running step ${trace.length}...`
               : repoMeta
@@ -269,7 +270,7 @@ export function PatchscopeWorkbench() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1260px] flex-1 space-y-4 px-4 py-5 sm:px-6">
+      <main className="mx-auto w-full max-w-[1260px] flex-1 space-y-4 px-3.5 py-4 sm:px-6 sm:py-5">
         {/* Repository Input Bar */}
         <section className="border border-[#e2e0da] bg-white p-3.5 space-y-3">
           <form
@@ -284,14 +285,14 @@ export function PatchscopeWorkbench() {
               value={repoInput}
               onChange={(e) => setRepoInput(e.target.value)}
               placeholder="https://github.com/owner/repo or owner/repo"
-              className="min-w-[260px] flex-1 border border-[#d8d5ce] bg-[#fdfcfb] px-3 py-2 font-mono text-[12.5px] text-[#171717] placeholder:text-[#9c9990] focus:border-[#171717] focus:outline-none"
+              className="min-w-0 w-full sm:w-auto sm:flex-1 border border-[#d8d5ce] bg-[#fdfcfb] px-3 py-2 font-mono text-[12.5px] text-[#171717] placeholder:text-[#9c9990] focus:border-[#171717] focus:outline-none"
             />
             <input
               type="text"
               value={branch}
               onChange={(e) => setBranch(e.target.value)}
               placeholder="branch (default)"
-              className="w-[140px] border border-[#d8d5ce] bg-[#fdfcfb] px-2.5 py-2 font-mono text-[12px] text-[#171717] placeholder:text-[#9c9990] focus:border-[#171717] focus:outline-none"
+              className="w-full sm:w-[140px] border border-[#d8d5ce] bg-[#fdfcfb] px-2.5 py-2 font-mono text-[12px] text-[#171717] placeholder:text-[#9c9990] focus:border-[#171717] focus:outline-none"
             />
             <select
               value={maxFiles}
@@ -369,7 +370,7 @@ export function PatchscopeWorkbench() {
         </section>
 
         {/* KPI Severity Ledger */}
-        <section className="grid grid-cols-2 divide-y border border-[#e2e0da] bg-white sm:grid-cols-3 sm:divide-y-0 sm:divide-x lg:grid-cols-7 divide-[#efede8]">
+        <section className="grid grid-cols-2 gap-px border border-[#e2e0da] bg-[#efede8] sm:grid-cols-4 lg:grid-cols-7">
           {[
             { label: "risk_score", value: report ? `${report.riskScore}/100` : "—", cls: report && report.riskScore >= 50 ? "text-[#9f1239]" : "text-[#171717]" },
             { label: "critical", value: String(counts.critical), cls: "text-[#9f1239]" },
@@ -379,7 +380,7 @@ export function PatchscopeWorkbench() {
             { label: "files", value: repoMeta ? `${repoMeta.filesScanned}/${repoMeta.totalFilesInTree}` : "—", cls: "text-[#171717]" },
             { label: "duration", value: report ? `${Math.round(report.durationMs)}ms` : "—", cls: "text-[#1e3a5f]" },
           ].map((k) => (
-            <div key={k.label} className="px-3.5 py-2.5">
+            <div key={k.label} className="bg-white px-3 py-2.5 sm:px-3.5">
               <div className="font-mono text-[10px] uppercase tracking-[0.05em] text-[#78776f]">
                 {k.label}
               </div>
@@ -394,7 +395,7 @@ export function PatchscopeWorkbench() {
         {activeTab === "findings" && (
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
             {/* Left Findings List */}
-            <section className="flex flex-col border border-[#e2e0da] bg-white">
+            <section className="min-w-0 flex flex-col border border-[#e2e0da] bg-white">
               <div className="space-y-2 border-b border-[#efede8] p-3">
                 <input
                   type="text"
@@ -421,7 +422,7 @@ export function PatchscopeWorkbench() {
                 </div>
               </div>
 
-              <div className="max-h-[620px] divide-y divide-[#efede8] overflow-y-auto">
+              <div className="max-h-[380px] lg:max-h-[620px] divide-y divide-[#efede8] overflow-y-auto">
                 {filteredFindings.length === 0 ? (
                   <div className="p-8 text-center font-mono text-[11.5px] text-[#78776f]">
                     {running
@@ -438,7 +439,12 @@ export function PatchscopeWorkbench() {
                       <button
                         key={f.id}
                         type="button"
-                        onClick={() => setSelectedId(f.id)}
+                        onClick={() => {
+                          setSelectedId(f.id);
+                          if (window.innerWidth < 1024) {
+                            inspectorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                          }
+                        }}
                         className={`block w-full p-3 text-left transition ${
                           selected ? "bg-[#f2f5f9] border-l-2 border-l-[#1e3a5f]" : "hover:bg-[#fafaf8]"
                         }`}
@@ -451,10 +457,10 @@ export function PatchscopeWorkbench() {
                             {f.ruleId} · {f.source}
                           </span>
                         </div>
-                        <div className="mt-1.5 text-[13px] font-medium leading-snug text-[#171717]">
+                        <div className="mt-1.5 text-[13px] font-medium leading-snug text-[#171717] break-words">
                           {f.title}
                         </div>
-                        <div className="mt-1 font-mono text-[10.5px] text-[#52524e] tabular-nums">
+                        <div className="mt-1 font-mono text-[10.5px] text-[#52524e] break-all sm:break-normal tabular-nums">
                           {f.file}:{f.line}
                           {f.cwe ? ` · ${f.cwe}` : ""} · conf {(f.confidence * 100).toFixed(0)}%
                         </div>
@@ -466,7 +472,7 @@ export function PatchscopeWorkbench() {
             </section>
 
             {/* Right Finding Inspector */}
-            <section className="border border-[#e2e0da] bg-white p-5">
+            <section ref={inspectorRef} className="min-w-0 border border-[#e2e0da] bg-white p-3.5 sm:p-5">
               {!activeFinding ? (
                 <div className="py-16 text-center font-mono text-[12px] text-[#78776f]">
                   {running ? "awaiting findings..." : "select a finding to inspect root cause and patch"}
@@ -506,7 +512,7 @@ export function PatchscopeWorkbench() {
                     <h2 className="text-[16px] font-semibold leading-snug text-[#171717]">
                       {activeFinding.title}
                     </h2>
-                    <div className="mt-1 font-mono text-[11px] text-[#52524e]">
+                    <div className="mt-1 font-mono text-[11px] text-[#52524e] break-all sm:break-normal">
                       {activeFinding.file}:{activeFinding.line} · category={activeFinding.category} · confidence={(activeFinding.confidence * 100).toFixed(0)}%
                     </div>
                   </div>
@@ -667,8 +673,8 @@ export function PatchscopeWorkbench() {
         {/* EXPORT & CLI TAB */}
         {activeTab === "export" && (
           <div className="grid gap-4 lg:grid-cols-2">
-            <section className="border border-[#e2e0da] bg-white p-4 space-y-3">
-              <div className="flex items-center justify-between border-b border-[#efede8] pb-2">
+            <section className="min-w-0 border border-[#e2e0da] bg-white p-3.5 sm:p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#efede8] pb-2">
                 <h2 className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#52524e]">
                   Markdown Issue / PR Report
                 </h2>
@@ -703,9 +709,9 @@ export function PatchscopeWorkbench() {
               </pre>
             </section>
 
-            <section className="space-y-4">
-              <div className="border border-[#e2e0da] bg-white p-4 space-y-3">
-                <div className="flex items-center justify-between border-b border-[#efede8] pb-2">
+            <section className="min-w-0 space-y-4">
+              <div className="border border-[#e2e0da] bg-white p-3.5 sm:p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#efede8] pb-2">
                   <h2 className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#52524e]">
                     SARIF 2.1.0 (GitHub Code Scanning)
                   </h2>
